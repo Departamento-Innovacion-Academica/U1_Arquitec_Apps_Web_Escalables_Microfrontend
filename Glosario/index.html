@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glosario Interactivo - Arquitectura de Microfrontends y Web Components</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- VARIABLES DE COLOR --- */
+        :root {
+            --primary-brand: #004F6F;
+            --primary-hover: #003a52;
+            --bg-light: #f1f5f8;
+            --text-dark: #333333;
+            --white: #ffffff;
+            --disabled-gray: #a0a0a0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            font-style: normal;
+            background-image: radial-gradient(#cbd7e0 1px, transparent 1px);
+            background-size: 10px 10px;
+            background-color: #f6f9fb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* --- PANTALLA INICIAL (PORTADA) --- */
+        .welcome-screen {
+            background: var(--white);
+            width: 100%;
+            max-width: 650px;
+            padding: 50px 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 79, 111, 0.12);
+            text-align: center;
+            position: absolute;
+            transition: all 0.4s ease-in-out;
+            border-top: 6px solid var(--primary-brand);
+            z-index: 10;
+        }
+
+        .welcome-badge {
+            background-color: rgba(0, 79, 111, 0.08);
+            color: var(--primary-brand);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            padding: 6px 16px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .welcome-screen h1 {
+            color: var(--text-dark);
+            font-size: 2.3rem;
+            font-weight: 700;
+            margin: 0 0 15px 0;
+            line-height: 1.2;
+        }
+
+        .welcome-screen h1 span {
+            color: var(--primary-brand);
+            display: block;
+        }
+
+        .welcome-screen p {
+            color: #666;
+            font-size: 1rem;
+            line-height: 1.6;
+            margin: 0 auto 35px auto;
+            max-width: 480px;
+        }
+
+        .start-btn {
+            background-color: var(--primary-brand);
+            color: var(--white);
+            border: none;
+            padding: 15px 45px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 79, 111, 0.3);
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            outline: none;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .start-btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 79, 111, 0.4);
+        }
+
+        .welcome-screen.hidden-screen {
+            opacity: 0;
+            transform: scale(0.95);
+            pointer-events: none;
+            visibility: hidden;
+        }
+
+        /* --- CONTENEDOR DEL GLOSARIO --- */
+        .glossary-widget {
+            width: 100%;
+            max-width: 900px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+            position: absolute;
+        }
+
+        .glossary-widget.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            position: relative;
+        }
+
+        .instruction-wrapper {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 10px;
+        }
+
+        .instruction-badge {
+            background-color: var(--primary-brand);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: pulse-attention 2s infinite;
+        }
+
+        @keyframes pulse-attention {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 79, 111, 0.4); }
+            70% { transform: scale(1.02); box-shadow: 0 0 0 10px rgba(0, 79, 111, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 79, 111, 0); }
+        }
+
+        .glossary-header {
+            background-color: var(--primary-brand);
+            color: var(--white);
+            padding: 20px;
+            text-align: center;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .glossary-header h2 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .glossary-body {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start; 
+        }
+
+        .tabs-container {
+            display: flex;
+            flex-direction: column;
+            width: 140px;
+            flex-shrink: 0;
+            background-color: var(--primary-brand);
+            border-radius: 15px;
+            padding: 10px 0;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 20px; 
+        }
+
+        .tab-btn {
+            background: transparent;
+            color: var(--white);
+            border: none;
+            padding: 15px 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            outline: none;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .tab-btn:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .tab-btn.active {
+            background-color: var(--bg-light);
+            color: var(--primary-brand);
+            border-radius: 5px 0 0 5px;
+        }
+
+        .content-area {
+            flex-grow: 1;
+            background-color: var(--bg-light);
+            border-radius: 15px;
+            padding: 40px;
+            min-height: 450px; 
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .definition-item {
+            margin-bottom: 30px;
+            padding-left: 20px;
+            border-left: 5px solid var(--primary-brand);
+        }
+
+        .definition-item h3 {
+            color: var(--primary-brand);
+            margin: 0 0 10px 0;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .definition-item p {
+            color: var(--text-dark);
+            line-height: 1.6;
+            margin: 0;
+            text-align: left;
+        }
+
+        .hidden { display: none !important; }
+
+        @keyframes slideUpFade {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .content-group.animate-in .definition-item {
+            animation: slideUpFade 0.5s ease-out forwards;
+            opacity: 0; 
+        }
+
+        .content-group.animate-in .definition-item:nth-child(1) { animation-delay: 0.1s; }
+        .content-group.animate-in .definition-item:nth-child(2) { animation-delay: 0.2s; }
+        .content-group.animate-in .definition-item:nth-child(3) { animation-delay: 0.3s; }
+        .content-group.animate-in .definition-item:nth-child(4) { animation-delay: 0.4s; }
+        .content-group.animate-in .definition-item:nth-child(5) { animation-delay: 0.5s; }
+
+        @media (max-width: 768px) {
+            body { align-items: flex-start; padding: 20px 10px; }
+            .glossary-body { flex-direction: column; }
+            .tabs-container { width: 100%; flex-direction: row; position: static; }
+            .tab-btn { flex: 1; border-bottom: none; border-right: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.9rem; }
+            .tab-btn.active { border-radius: 10px 10px 0 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PANTALLA INICIAL (PORTADA) -->
+    <div class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-badge">Recurso Interactivo</div>
+        <h1>Glosario de la Unidad <span>Arquitectura de Microfrontends y Web Components</span></h1>
+        <p>Explora los conceptos clave sobre microfrontends, BFF, Module Federation, Shadow DOM y estándares nativos de componentes web de forma interactiva.</p>
+        <button class="start-btn" onclick="startGlossary()">
+            Iniciar Recurso <span>➔</span>
+        </button>
+    </div>
+
+    <!-- CONTENEDOR PRINCIPAL DEL GLOSARIO -->
+    <div class="glossary-widget" id="glossaryWidget">
+        <div class="instruction-wrapper">
+            <div class="instruction-badge">
+                <span>👆</span> Haga Clic sobre los botones para ampliar la información
+            </div>
+        </div>
+
+        <div class="glossary-header">
+            <h2>Glosario de la unidad</h2>
+        </div>
+
+        <div class="glossary-body">
+            <div class="tabs-container">
+                <button class="tab-btn active" onclick="filterContent('A-C', this)">A – C</button>
+                <button class="tab-btn" onclick="filterContent('I-M', this)">I – M</button>
+                <button class="tab-btn" onclick="filterContent('P-W', this)">P – W</button>
+            </div>
+
+            <div class="content-area">
+                <!-- Grupo A – C -->
+                <div class="content-group animate-in" id="group-A-C">
+                    <div class="definition-item">
+                        <h3>Aplicación monolítica de frontend</h3>
+                        <p>Toda la interfaz vive en un solo repositorio y sale a producción en un único artefacto. Un ajuste en el pie de página obliga a construir y probar también el proceso de pago (Jackson, 2019).</p>
+                    </div>
+                    <div class="definition-item">
+                        <h3>Arquitectura de microfrontends</h3>
+                        <p>División de una interfaz web en partes que equipos distintos construyen, prueban y despliegan por separado, y que el navegador o el servidor recomponen en una sola experiencia (Geers, 2020).</p>
+                    </div>
+                    <div class="definition-item">
+                        <h3>Backend for Frontend (BFF)</h3>
+                        <p>Servicio pensado para una interfaz concreta, que reúne y recorta las respuestas de varios servicios de dominio. Evita que cada fragmento hable con diez APIs distintas (Newman, 2015).</p>
+                    </div>
+                    <div class="definition-item">
+                        <h3>Contenedor (shell)</h3>
+                        <p>Aplicación anfitriona que carga, ubica y coordina los microfrontends de una página. Si contiene reglas de negocio, deja de ser un contenedor y empieza a ser un monolito escondido (Mezzalira, 2025).</p>
+                    </div>
+                    <div class="definition-item">
+                        <h3>Custom Element</h3>
+                        <p>Etiqueta HTML definida por el equipo de desarrollo mediante una clase de JavaScript registrada en el navegador. Después se usa como cualquier elemento nativo, sin importar el framework de la página (Mozilla, s. f.).</p>
+                    </div>
+                </div>
+
+                <!-- Grupo I – M -->
+                <div class="content-group hidden" id="group-I-M">
+                    <div class="definition-item">
+                        <h3>Import map</h3>
+                        <p>Bloque JSON del estándar HTML que indica al navegador de qué URL cargar cada módulo. Permite cambiar la versión de un microfrontend sin recompilar el contenedor (WHATWG, s. f.).</p>
+                    </div>
+                    <div class="definition-item">
+                        <h3>Ley de Conway</h3>
+                        <p>Observación de 1968 según la cual la estructura de un sistema copia la estructura de comunicación del grupo que lo diseña (Conway, 1968).</p>
+                    </div>
+                    <div class="definition-item">
+                        <h3>Module Federation</h3>
+                        <p>Función de Webpack 5 que deja a una compilación cargar, en tiempo de ejecución, módulos expuestos por otra compilación desplegada por separado (Webpack, s. f.).</p>
+                    </div>
+                    <div class="definition-item">
+                        <h3>Módulo remoto (remote)</h3>
+                        <p>Compilación que publica parte de su código para que un host lo consuma con Module Federation. Su archivo de entrada suele llamarse remoteEntry.js (Webpack, s. f.).</p>
+                    </div>
+                </div>
+
+                <!-- Grupo P – W -->
+                <div class="content-group hidden" id="group-P-W">
+                    <div class="definition-item">
+                        <h3>Patrón Strangler Fig</h3>
+                        <p>Modernización por reemplazo gradual: una fachada desvía, ruta por ruta, el tráfico del sistema viejo hacia piezas nuevas, hasta que el sistema viejo queda vacío (Fowler, 2004).</p>
+                    </div>
+                    <div class="definition-item">
+                        <h3>Shadow DOM</h3>
+                        <p>Subárbol del documento adjunto a un elemento, con estilos aislados del resto de la página. Aísla CSS, pero no aísla la ejecución de JavaScript (Mozilla, s. f.).</p>
+                    </div>
+                    <div class="definition-item">
+                        <h3>single-spa</h3>
+                        <p>Framework que registra varias aplicaciones de JavaScript en una misma página y decide cuál montar según la ruta del navegador (single-spa, s. f.).</p>
+                    </div>
+                    <div class="definition-item">
+                        <h3>Web Components</h3>
+                        <p>Conjunto de estándares del navegador (Custom Elements, Shadow DOM y plantillas HTML) para crear componentes encapsulados que no dependen de ningún framework. (Mozilla, s. f.)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    function startGlossary() {
+        const welcome = document.getElementById('welcomeScreen');
+        const glossary = document.getElementById('glossaryWidget');
+        
+        welcome.classList.add('hidden-screen');
+        glossary.classList.add('show');
+    }
+
+    function filterContent(groupId, btnElement) {
+        const groups = document.querySelectorAll('.content-group');
+        groups.forEach(group => {
+            group.classList.add('hidden');
+            group.classList.remove('animate-in');
+        });
+
+        const selectedGroup = document.getElementById('group-' + groupId);
+        if (selectedGroup) {
+            selectedGroup.classList.remove('hidden');
+            void selectedGroup.offsetWidth; 
+            selectedGroup.classList.add('animate-in');
+        }
+
+        const buttons = document.querySelectorAll('.tab-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        btnElement.classList.add('active');
+    }
+</script>
+
+</body>
+</html>
